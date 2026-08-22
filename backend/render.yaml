@@ -1,0 +1,54 @@
+# Render Blueprint Configuration for Healthcare Platform Backend
+services:
+  - type: web
+    name: healthcare-backend
+    env: node
+    rootDir: backend
+    plan: starter
+    buildCommand: npm install && npx prisma db push && npm run prisma:seed && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: healthcare-postgres
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: healthcare-redis
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_EXPIRY
+        value: 15m
+      - key: JWT_REFRESH_EXPIRY
+        value: 7d
+      - key: SLOT_HOLD_TTL_SECONDS
+        value: "600"
+      - key: CORS_ORIGIN
+        value: "*" # Or set to your Vercel frontend URL: https://healthcare-frontend.vercel.app
+      - key: FRONTEND_URL
+        value: "https://your-frontend.vercel.app"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: "gemini-1.5-flash"
+      - key: EMAIL_PROVIDER
+        value: "mock" # Or nodemailer
+      - key: USE_MOCK_LLM
+        value: "false"
+
+  - type: redis
+    name: healthcare-redis
+    plan: starter
+    ipAllowList: []
+
+databases:
+  - name: healthcare-postgres
+    plan: starter
+    databaseName: healthcare_db
+    user: healthcare_user

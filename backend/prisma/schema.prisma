@@ -1,0 +1,177 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  PATIENT
+  DOCTOR
+  ADMIN
+}
+
+enum AppointmentStatus {
+  HELD
+  BOOKED
+  COMPLETED
+  CANCELLED
+  RESCHEDULED
+}
+
+model User {
+  id            String          @id @default(uuid())
+  email         String          @unique
+  password_hash String
+  role          Role            @default(PATIENT)
+  name          String
+  phone         String?
+  created_at    DateTime        @default(now())
+  updated_at    DateTime        @updatedAt
+
+  doctor_profile       DoctorProfile?
+  patient_appointments Appointment[]       @relation("PatientAppointments")
+  notification_logs    NotificationLog[]
+  oauth_tokens         UserOAuthToken[]
+
+  @@map("users")
+}
+
+model DoctorProfile {
+  id                    String        @id @default(uuid())
+  user_id               String        @unique
+  user                  User          @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  specialisation        String
+  working_hours         String        // JSON string e.g. {"monday":[{"start":"09:00","end":"17:00"}], ...}
+  slot_duration_minutes Int           @default(30)
+  bio                   String
+  created_at            DateTime      @default(now())
+  updated_at            DateTime      @updatedAt
+
+  appointments          Appointment[] @relation("DoctorAppointments")
+  leaves                DoctorLeave[]
+
+  @@map("doctor_profiles")
+}
+
+model DoctorLeave {
+  id         String        @id @default(uuid())
+  doctor_id  String
+  doctor     DoctorProfile @relation(fields: [doctor_id], references: [id], onDelete: Cascade)
+  date       DateTime      @db.Date
+  reason     String
+  created_at DateTime      @default(now())
+
+  @@unique([doctor_id, date])
+  @@map("doctor_leaves")
+}
+
+model Appointment {
+  id              String            @id @default(uuid())
+  patient_id      String
+  patient         User              @relation("PatientAppointments", fields: [patient_id], references: [id], onDelete: Cascade)
+  doctor_id       String
+  doctor          DoctorProfile     @relation("DoctorAppointments", fields: [doctor_id], references: [id], onDelete: Cascade)
+  slot_start      DateTime
+  slot_end        DateTime
+  status          AppointmentStatus @default(BOOKED)
+  hold_expires_at DateTime?
+  created_at      DateTime          @default(now())
+  updated_at      DateTime          @updatedAt
+
+  symptom_form         SymptomForm?
+  visit_note           VisitNote?
+  medication_reminders MedicationReminder[]
+  calendar_event       CalendarEvent?
+
+  @@unique([doctor_id, slot_start])
+  @@index([patient_id, slot_start])
+  @@map("appointments")
+}
+
+model SymptomForm {
+  id                 String      @id @default(uuid())
+  appointment_id     String      @unique
+  appointment        Appointment @relation(fields: [appointment_id], references: [id], onDelete: Cascade)
+  symptoms_text      String
+  pre_visit_summary  String?     // JSON string { urgency_level, chief_complaint, suggested_questions }
+  urgency_level      String      @default("Medium") // Low, Medium, High
+  ai_status          String      @default("COMPLETED") // COMPLETED, UNAVAILABLE, FAILED
+  submitted_at       DateTime    @default(now())
+
+  @@map("symptom_forms")
+}
+
+model VisitNote {
+  id                 String      @id @default(uuid())
+  appointment_id     String      @unique
+  appointment        Appointment @relation(fields: [appointment_id], references: [id], onDelete: Cascade)
+  clinical_notes     String
+  prescription       String      // JSON string [{ medication, dosage, frequency, duration }]
+  post_visit_summary String?     // JSON string { summary, medication_schedule, follow_up_steps }
+  ai_status          String      @default("COMPLETED") // COMPLETED, UNAVAILABLE, FAILED
+  created_at         DateTime    @default(now())
+  updated_at         DateTime    @updatedAt
+
+  @@map("visit_notes")
+}
+
+model MedicationReminder {
+  id             String      @id @default(uuid())
+  appointment_id String
+  appointment    Appointment @relation(fields: [appointment_id], references: [id], onDelete: Cascade)
+  medication     String
+  frequency      String
+  next_send_at   DateTime
+  status         String      @default("PENDING") // PENDING, SENT, FAILED, CANCELLED
+  created_at     DateTime    @default(now())
+  updated_at     DateTime    @updatedAt
+
+  @@index([next_send_at, status])
+  @@map("medication_reminders")
+}
+
+model NotificationLog {
+  id          String   @id @default(uuid())
+  user_id     String?
+  user        User?    @relation(fields: [user_id], references: [id], onDelete: SetNull)
+  type        String   // EMAIL, CALENDAR
+  status      String   // PENDING, SENT, FAILED, RETRYING
+  retry_count Int      @default(0)
+  payload     String   // JSON string
+  error       String?
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  @@index([status])
+  @@map("notification_logs")
+}
+
+model CalendarEvent {
+  id               String      @id @default(uuid())
+  appointment_id   String      @unique
+  appointment      Appointment @relation(fields: [appointment_id], references: [id], onDelete: Cascade)
+  patient_event_id String?
+  doctor_event_id  String?
+  created_at       DateTime    @default(now())
+  updated_at       DateTime    @updatedAt
+
+  @@map("calendar_events")
+}
+
+model UserOAuthToken {
+  id                      String   @id @default(uuid())
+  user_id                 String   @unique
+  user                    User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  provider                String   @default("google")
+  encrypted_refresh_token String?
+  encrypted_access_token  String?
+  expiry_date             BigInt?
+  created_at              DateTime @default(now())
+  updated_at              DateTime @updatedAt
+
+  @@map("user_oauth_tokens")
+}
