@@ -1,0 +1,28 @@
+{
+  "name": "pulsecare-healthcare-platform",
+  "version": "1.0.0",
+  "description": "Full-Stack Healthcare Appointment & Follow-up Platform (Patient, Doctor, Admin Portals)",
+  "scripts": {
+    "dev": "concurrently -n \"backend,frontend\" -c \"blue.bold,green.bold\" \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "test": "npm --prefix backend run test",
+    "test:concurrency": "npm --prefix backend run test:concurrency",
+    "prisma:push": "npm --prefix backend run prisma:push",
+    "prisma:seed": "npm --prefix backend run prisma:seed"
+  },
+  "keywords": [
+    "healthcare",
+    "appointments",
+    "prisma",
+    "react",
+    "vite",
+    "gemini",
+    "redis",
+    "bullmq"
+  ],
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
