@@ -39,8 +39,9 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// API Root
+// API Routes (supports both direct server and Vercel serverless rewrites)
 app.use('/api', routes);
+app.use('/', routes);
 
 // 404 Handler
 app.use((req, res) => {

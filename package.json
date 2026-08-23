@@ -7,6 +7,8 @@
     "dev:backend": "npm --prefix backend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
     "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "vercel-build": "npm --prefix backend install && npm --prefix backend run prisma:generate && npm --prefix frontend install && npm --prefix frontend run build",
+    "postinstall": "npm --prefix backend run prisma:generate",
     "test": "npm --prefix backend run test",
     "test:concurrency": "npm --prefix backend run test:concurrency",
     "prisma:push": "npm --prefix backend run prisma:push",
@@ -18,11 +20,28 @@
     "prisma",
     "react",
     "vite",
-    "gemini",
+    "groq",
+    "supabase",
     "redis",
     "bullmq"
   ],
   "devDependencies": {
-    "concurrently": "^9.1.2"
+    "concurrently": "^9.1.2",
+    "@types/node": "^20.17.19",
+    "typescript": "^5.7.3"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "googleapis": "^144.0.0",
+    "groq-sdk": "^0.15.0",
+    "ioredis": "^5.5.0",
+    "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^6.10.0",
+    "prisma": "^5.22.0",
+    "zod": "^3.24.2"
   }
 }
