@@ -13,8 +13,9 @@ export const config = {
   jwtAccessExpiry: process.env.JWT_ACCESS_EXPIRY || '15m',
   jwtRefreshExpiry: process.env.JWT_REFRESH_EXPIRY || '7d',
   
-  // Database
+  // Database (Supabase PostgreSQL / Local)
   databaseUrl: process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/healthcare_db',
+  directUrl: process.env.DIRECT_URL || process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/healthcare_db',
   
   // Redis
   redisUrl: process.env.REDIS_URL || 'redis://127.0.0.1:6379',
@@ -22,10 +23,10 @@ export const config = {
   // Slot Hold duration in seconds (default 10 minutes)
   slotHoldTtlSeconds: parseInt(process.env.SLOT_HOLD_TTL_SECONDS || '600', 10),
   
-  // LLM / Google Gemini
-  geminiApiKey: process.env.GEMINI_API_KEY || process.env.ANTHROPIC_API_KEY || '',
-  geminiModel: process.env.GEMINI_MODEL || 'gemini-1.5-flash',
-  useMockLlm: process.env.USE_MOCK_LLM === 'true' || (!process.env.GEMINI_API_KEY && !process.env.ANTHROPIC_API_KEY),
+  // LLM / Groq API
+  groqApiKey: process.env.GROQ_API_KEY || process.env.GEMINI_API_KEY || '',
+  groqModel: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
+  useMockLlm: process.env.USE_MOCK_LLM === 'true' || (!process.env.GROQ_API_KEY && !process.env.GEMINI_API_KEY),
   
   // Email
   emailProvider: process.env.EMAIL_PROVIDER || 'mock', // 'nodemailer' | 'sendgrid' | 'mailgun' | 'mock'

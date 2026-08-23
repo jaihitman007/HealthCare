@@ -1,7 +1,8 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import axios from 'axios';
+import { setupTestServer, teardownTestServer } from './testServer';
 
-const BASE_URL = 'http://localhost:5000/api';
+let BASE_URL = 'http://localhost:5000/api';
 
 describe('Phase 3: Rigorous Double-Booking & Concurrency Test', () => {
   let patientToken1: string;
@@ -9,6 +10,8 @@ describe('Phase 3: Rigorous Double-Booking & Concurrency Test', () => {
   let doctorProfileId: string;
 
   beforeAll(async () => {
+    BASE_URL = await setupTestServer();
+
     // 1. Login as Patient 1
     const p1Res = await axios.post(`${BASE_URL}/auth/login`, {
       email: 'patient.john@example.com',
@@ -42,9 +45,9 @@ describe('Phase 3: Rigorous Double-Booking & Concurrency Test', () => {
   });
 
   it('guarantees that 20 simultaneous concurrent booking attempts for the same slot result in EXACTLY 1 success and 19 conflicts (409)', async () => {
-    // Target slot on future date
+    // Target slot on dynamic future date
     const futureDate = new Date();
-    futureDate.setDate(futureDate.getDate() + 15);
+    futureDate.setDate(futureDate.getDate() + 30 + Math.floor(Math.random() * 40));
     const slotStart = new Date(futureDate);
     slotStart.setUTCHours(14, 0, 0, 0);
     const slotEnd = new Date(futureDate);
@@ -93,5 +96,9 @@ describe('Phase 3: Rigorous Double-Booking & Concurrency Test', () => {
     expect(successful.length).toBe(1);
     expect(conflicts.length).toBe(19);
     expect(errors.length).toBe(0);
+  });
+
+  afterAll(async () => {
+    await teardownTestServer();
   });
 });

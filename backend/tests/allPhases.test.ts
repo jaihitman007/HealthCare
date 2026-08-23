@@ -1,7 +1,8 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import axios from 'axios';
+import { setupTestServer, teardownTestServer } from './testServer';
 
-const BASE_URL = 'http://localhost:5000/api';
+let BASE_URL = 'http://localhost:5000/api';
 
 describe('Healthcare Platform End-to-End System Tests (Phases 1-6)', () => {
   let adminToken: string;
@@ -11,6 +12,8 @@ describe('Healthcare Platform End-to-End System Tests (Phases 1-6)', () => {
   let bookedAppointmentId: string;
 
   beforeAll(async () => {
+    BASE_URL = await setupTestServer();
+
     // Phase 1: Login Admin
     const adminRes = await axios.post(`${BASE_URL}/auth/login`, {
       email: 'admin@healthcare.local',
@@ -178,7 +181,8 @@ describe('Healthcare Platform End-to-End System Tests (Phases 1-6)', () => {
 
     beforeAll(() => {
       const d = new Date();
-      d.setDate(d.getDate() + 5);
+      // Pick dynamic future date (20-50 days ahead)
+      d.setDate(d.getDate() + 25 + Math.floor(Math.random() * 20));
       const start = new Date(d);
       start.setUTCHours(11, 0, 0, 0);
       const end = new Date(d);
@@ -340,4 +344,9 @@ describe('Healthcare Platform End-to-End System Tests (Phases 1-6)', () => {
       }
     });
   });
+
+  afterAll(async () => {
+    await teardownTestServer();
+  });
 });
+

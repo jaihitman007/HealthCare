@@ -59,24 +59,26 @@ Create `.env` in `backend/.env` (or copy from `.env.example`):
 PORT=5000
 NODE_ENV=development
 
-# PostgreSQL Database Connection
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/healthcare_db"
+# PostgreSQL# Database (Supabase PostgreSQL with Session Pooler - Port 5432)
+# Supabase: Project Settings > Database > Connection string > URI > Session Mode (Port 5432)
+DATABASE_URL="postgresql://postgres.[YOUR-PROJECT-REF]:[YOUR-PASSWORD]@aws-0-[REGION].pooler.supabase.com:5432/postgres"
+DIRECT_URL="postgresql://postgres.[YOUR-PROJECT-REF]:[YOUR-PASSWORD]@aws-0-[REGION].pooler.supabase.com:5432/postgres"
 
-# Redis URL
+# Redis Cache & Background Queues (Upstash or Local Redis)
 REDIS_URL="redis://127.0.0.1:6379"
 
 # JWT Secrets
-JWT_SECRET="your_super_secret_jwt_access_key"
-JWT_REFRESH_SECRET="your_super_secret_jwt_refresh_key"
+JWT_SECRET="healthcare_super_secret_jwt_key_2026_change_in_prod!"
+JWT_REFRESH_SECRET="healthcare_super_secret_refresh_jwt_key_2026!"
 JWT_ACCESS_EXPIRY="15m"
 JWT_REFRESH_EXPIRY="7d"
 
 # Slot Hold TTL in seconds
 SLOT_HOLD_TTL_SECONDS=600
 
-# LLM (Google Gemini API - Server-Side)
-GEMINI_API_KEY="your_google_gemini_api_key" # Obtain from Google AI Studio
-GEMINI_MODEL="gemini-1.5-flash" # Options: gemini-1.5-flash, gemini-1.5-pro, gemini-2.0-flash
+# LLM Clinical Intelligence (Groq API - Server-Side)
+GROQ_API_KEY="gsk_your_groq_api_key" # Obtain free from https://console.groq.com/keys
+GROQ_MODEL="llama-3.3-70b-versatile" # Options: llama-3.3-70b-versatile, llama-3.1-8b-instant, llama-3.1-70b-versatile, mixtral-8x7b-32768
 USE_MOCK_LLM=false # set to true for offline development
 
 # Transactional Email (Nodemailer / SMTP / SendGrid / Mailgun)
