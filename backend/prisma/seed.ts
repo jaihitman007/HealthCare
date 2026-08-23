@@ -9,7 +9,7 @@ import bcrypt from 'bcrypt';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('🌱 Starting database seeding...');
+  console.log('🌱 Starting Supabase database seeding...');
 
   const passwordHash = await bcrypt.hash('AdminPass123!', 10);
   const patientHash = await bcrypt.hash('PatientPass123!', 10);
@@ -18,7 +18,11 @@ async function main() {
   // 1. Seed Admin User
   const admin = await prisma.user.upsert({
     where: { email: 'admin@healthcare.local' },
-    update: {},
+    update: {
+      password_hash: passwordHash,
+      name: 'System Administrator',
+      role: 'ADMIN',
+    },
     create: {
       email: 'admin@healthcare.local',
       password_hash: passwordHash,
@@ -27,7 +31,7 @@ async function main() {
       role: 'ADMIN',
     },
   });
-  console.log('✅ Admin user created:', admin.email);
+  console.log('✅ Admin user created/updated:', admin.email);
 
   // 2. Seed Specialist Doctors
   const defaultWorkingHours = {
@@ -45,7 +49,7 @@ async function main() {
       phone: '+1-555-0111',
       specialisation: 'Cardiology',
       slot_duration_minutes: 30,
-      bio: 'Board-certified cardiologist with 14 years of experience specializing in cardiovascular health, preventative cardiology, and heart rhythm management.',
+      bio: 'Board-certified cardiologist with 14 years of clinical experience specializing in cardiovascular diagnostics, coronary artery health, preventative cardiology, and heart rhythm management.',
       working_hours: defaultWorkingHours,
     },
     {
@@ -54,7 +58,7 @@ async function main() {
       phone: '+1-555-0112',
       specialisation: 'Dermatology',
       slot_duration_minutes: 20,
-      bio: 'Dermatologist dedicated to precision medical dermatology, skin screening, eczema management, and advanced restorative skincare.',
+      bio: 'Dermatologist dedicated to precision medical dermatology, comprehensive skin screenings, eczema/psoriasis therapies, and advanced laser restorative treatments.',
       working_hours: defaultWorkingHours,
     },
     {
@@ -63,7 +67,7 @@ async function main() {
       phone: '+1-555-0113',
       specialisation: 'Pediatrics',
       slot_duration_minutes: 30,
-      bio: 'Compassionate pediatrician focusing on infant developmental milestones, pediatric wellness exams, immunizations, and adolescent medicine.',
+      bio: 'Compassionate pediatrician focusing on infant developmental milestones, pediatric wellness exams, immunizations, childhood allergy management, and adolescent healthcare.',
       working_hours: defaultWorkingHours,
     },
     {
@@ -72,7 +76,7 @@ async function main() {
       phone: '+1-555-0114',
       specialisation: 'Orthopedics',
       slot_duration_minutes: 45,
-      bio: 'Orthopedic specialist with deep expertise in sports injury rehabilitation, joint health, tendon repair, and musculoskeletal wellness.',
+      bio: 'Orthopedic specialist with deep expertise in sports medicine rehabilitation, joint arthroplasty, tendon reconstruction, and personalized musculoskeletal recovery plans.',
       working_hours: defaultWorkingHours,
     },
     {
@@ -81,7 +85,25 @@ async function main() {
       phone: '+1-555-0115',
       specialisation: 'General Medicine',
       slot_duration_minutes: 30,
-      bio: 'Primary care physician providing comprehensive diagnostic assessments, chronic disease management (hypertension, diabetes), and holistic health coaching.',
+      bio: 'Primary care physician providing holistic diagnostic assessments, chronic disease management (hypertension, metabolic health, diabetes), and proactive preventive health screenings.',
+      working_hours: defaultWorkingHours,
+    },
+    {
+      email: 'dr.alexander.wright@healthcare.local',
+      name: 'Dr. Alexander Wright',
+      phone: '+1-555-0116',
+      specialisation: 'Neurology',
+      slot_duration_minutes: 45,
+      bio: 'Neurologist specializing in diagnostic neurophysiology, migraine & headache management, neuropathic disorders, and cognitive health assessments.',
+      working_hours: defaultWorkingHours,
+    },
+    {
+      email: 'dr.sophia.taylor@healthcare.local',
+      name: 'Dr. Sophia Taylor',
+      phone: '+1-555-0117',
+      specialisation: 'Oncology',
+      slot_duration_minutes: 45,
+      bio: 'Clinical oncologist focused on personalized treatment pathways, cancer screening protocols, patient-centered palliative care, and oncology rehabilitation.',
       working_hours: defaultWorkingHours,
     },
   ];
@@ -89,7 +111,27 @@ async function main() {
   for (const doc of doctorsData) {
     const user = await prisma.user.upsert({
       where: { email: doc.email },
-      update: {},
+      update: {
+        name: doc.name,
+        phone: doc.phone,
+        password_hash: doctorHash,
+        doctor_profile: {
+          upsert: {
+            create: {
+              specialisation: doc.specialisation,
+              slot_duration_minutes: doc.slot_duration_minutes,
+              bio: doc.bio,
+              working_hours: JSON.stringify(doc.working_hours),
+            },
+            update: {
+              specialisation: doc.specialisation,
+              slot_duration_minutes: doc.slot_duration_minutes,
+              bio: doc.bio,
+              working_hours: JSON.stringify(doc.working_hours),
+            },
+          },
+        },
+      },
       create: {
         email: doc.email,
         password_hash: doctorHash,
@@ -106,7 +148,7 @@ async function main() {
         },
       },
     });
-    console.log(`✅ Doctor created: ${user.name} (${doc.specialisation})`);
+    console.log(`✅ Doctor created/updated: ${user.name} (${doc.specialisation})`);
   }
 
   // 3. Seed Sample Patients
@@ -121,12 +163,26 @@ async function main() {
       name: 'Jane Smith',
       phone: '+1-555-0202',
     },
+    {
+      email: 'patient.robert@example.com',
+      name: 'Robert Taylor',
+      phone: '+1-555-0203',
+    },
+    {
+      email: 'patient.emily@example.com',
+      name: 'Emily Watson',
+      phone: '+1-555-0204',
+    },
   ];
 
   for (const p of patientsData) {
     const patient = await prisma.user.upsert({
       where: { email: p.email },
-      update: {},
+      update: {
+        name: p.name,
+        phone: p.phone,
+        password_hash: patientHash,
+      },
       create: {
         email: p.email,
         password_hash: patientHash,
@@ -135,10 +191,10 @@ async function main() {
         role: 'PATIENT',
       },
     });
-    console.log(`✅ Patient created: ${patient.name}`);
+    console.log(`✅ Patient created/updated: ${patient.name} (${patient.email})`);
   }
 
-  console.log('🎉 Database seeding complete!');
+  console.log('🎉 Supabase database seeding complete!');
 }
 
 main()
