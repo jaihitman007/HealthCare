@@ -1,6 +1,13 @@
 # PulseCare — Healthcare Appointment & Follow-up Platform
 
-PulseCare is a production-ready, full-stack healthcare appointment and clinical follow-up platform with three dedicated portals (**Patient**, **Doctor**, and **Admin**). It is engineered for high concurrency, double-booking prevention via serializable database transactions and atomic Redis slot holds, event-driven doctor leave conflict resolution, and server-side Anthropic Claude clinical intelligence with resilient fallback handling.
+[![Live Demo on Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-black?style=for-the-badge&logo=vercel)](https://health-care-adi-one.vercel.app/)
+[![Database](https://img.shields.io/badge/Database-Supabase%20Postgres-3ECF8E?style=for-the-badge&logo=supabase)](https://supabase.com)
+[![Cache](https://img.shields.io/badge/Cache-Upstash%20Redis-00E599?style=for-the-badge&logo=redis)](https://upstash.com)
+[![LLM](https://img.shields.io/badge/LLM-Groq%20Llama%203.3-F55036?style=for-the-badge)](https://console.groq.com)
+
+🔗 **Live Production App:** [https://health-care-adi-one.vercel.app/](https://health-care-adi-one.vercel.app/)
+
+PulseCare is a production-ready, full-stack healthcare appointment and clinical follow-up platform with three dedicated portals (**Patient**, **Doctor**, and **Admin**). It is engineered for high concurrency, double-booking prevention via serializable database transactions and atomic Redis slot holds, event-driven doctor leave conflict resolution, and server-side Groq Llama 3.3 clinical intelligence with resilient fallback handling.
 
 ---
 
@@ -20,8 +27,8 @@ PulseCare is a production-ready, full-stack healthcare appointment and clinical 
    - When a physician is marked on leave on a date with existing bookings, an asynchronous application event (`doctor.leave.created`) is emitted.
    - The decoupled event listener automatically cancels conflicting bookings, updates their status to `CANCELLED`, and enqueues priority patient notification emails and Google Calendar event deletions.
 
-4. **Server-Side Claude LLM Clinical Intelligence (with Graceful Degradation):**
-   - **Pre-Visit AI Symptom Triage:** Server calls Anthropic Claude (`claude-sonnet-4-6`) to determine urgency level, synthesize the chief complaint, and generate 3 custom consultation questions for the physician.
+4. **Server-Side Groq LLM Clinical Intelligence (with Graceful Degradation):**
+   - **Pre-Visit AI Symptom Triage:** Server calls Groq API (`llama-3.3-70b-versatile`) to determine urgency level, synthesize the chief complaint, and generate 3 custom consultation questions for the physician.
    - **Post-Visit Patient Summary Translation:** Converts doctor clinical notes into clear, patient-friendly summaries with scheduled medication regimens and follow-up guidance.
    - **Graceful Failure Strategy:** Wrapped in retry/backoff. If the LLM is unreachable, the booking or note submission is **never blocked**; it falls back to raw symptom review and logs `ai_status: UNAVAILABLE`.
 
@@ -34,14 +41,14 @@ PulseCare is a production-ready, full-stack healthcare appointment and clinical 
 
 ## 🛠️ Tech Stack
 
+- **Frontend:** React 18, Vite, TypeScript, Tailwind CSS, Lucide Icons (Deployed on Vercel)
 - **Backend:** Node.js, Express, TypeScript, Prisma ORM
-- **Database:** PostgreSQL 16
-- **Cache & Queues:** Redis 5+ / BullMQ
-- **Frontend:** React 18, Vite, TypeScript, Tailwind CSS, Lucide Icons
+- **Database:** Supabase PostgreSQL 16 (Session Pooler on port 5432)
+- **Cache & Queues:** Upstash Redis / BullMQ
 - **Auth:** JWT (Access + Refresh tokens), Bcrypt password hashing, Role guards
 - **Email:** Nodemailer with transactional provider interface (SMTP / SendGrid / Mailgun / Mock)
 - **Calendar:** Google Calendar API v3 OAuth 2.0 with AES-256-GCM encrypted token storage at rest
-- **LLM:** Anthropic Claude API (`claude-sonnet-4-6`) called strictly server-side
+- **LLM:** Groq API (`llama-3.3-70b-versatile` / `llama-3.1-8b-instant`) called strictly server-side
 
 ---
 
